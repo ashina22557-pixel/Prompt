@@ -13,6 +13,7 @@ recognition.continuous = false;
 recognition.interimResults = false;
 
 let title = "";
+let welcomed = false;
 
 function speak(text){
     const speech = new SpeechSynthesisUtterance(text);
@@ -35,12 +36,13 @@ recognition.onresult = function(event){
 
     chat.innerHTML += "<br><b>You:</b> " + command;
 
-    // First ask Sir or Ma'am
-    if(title === ""){
+    // Ask Sir or Ma'am only once
+    if(!welcomed){
 
         if(command.includes("sir")){
 
             title = "Sir";
+            welcomed = true;
 
             let reply = "Welcome Sir. I am Jarvis, the AI Assistant of the Department of Computer Science with Artificial Intelligence.";
 
@@ -53,6 +55,7 @@ recognition.onresult = function(event){
         else if(command.includes("ma'am") || command.includes("madam")){
 
             title = "Ma'am";
+            welcomed = true;
 
             let reply = "Welcome Ma'am. I am Jarvis, the AI Assistant of the Department of Computer Science with Artificial Intelligence.";
 
@@ -117,6 +120,8 @@ recognition.onresult = function(event){
         chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
 
     }
+
+    status.innerHTML = "Click the microphone and start speaking...";
 
 }
 
