@@ -13,13 +13,25 @@ recognition.continuous = false;
 recognition.interimResults = false;
 
 let title = "";
-let welcomed = false;
+let waitingForTitle = false;
+let waitingForYes = false;
 
 function speak(text){
+    window.speechSynthesis.cancel();
+
     const speech = new SpeechSynthesisUtterance(text);
     speech.rate = 1;
     speech.pitch = 1;
     speech.volume = 1;
+
+    speech.onend = function(){
+
+        if(waitingForTitle || waitingForYes){
+            recognition.start();
+        }
+
+    };
+
     window.speechSynthesis.speak(speech);
 }
 
@@ -36,92 +48,94 @@ recognition.onresult = function(event){
 
     chat.innerHTML += "<br><b>You:</b> " + command;
 
-    // Ask Sir or Ma'am only once
-    if(!welcomed){
+    // STEP 1
+    if(command.includes("hello")){
+
+        waitingForTitle = true;
+
+        let reply = "Welcome. Please tell me, should I address you as Sir or Ma'am?";
+
+        chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
+
+        speak(reply);
+
+        return;
+    }
+
+    // STEP 2
+    if(waitingForTitle){
 
         if(command.includes("sir")){
 
             title = "Sir";
-            welcomed = true;
+            waitingForTitle = false;
+            waitingForYes = true;
 
-            let reply = "Welcome Sir. I am Jarvis, the AI Assistant of the Department of Computer Science with Artificial Intelligence.";
-
-            speak(reply);
+            let reply =
+            "Welcome Sir. I am Jarvis, the AI Assistant of the Department of Computer Science with Artificial Intelligence. Our department is delighted to invite you to the PROMPT Association Day event. Thank you for your valuable time. I am here to invite your good self to our PROMPT Association Day. May I present the invitation?";
 
             chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
 
+            speak(reply);
+
+            return;
         }
 
-        else if(command.includes("ma'am") || command.includes("madam")){
+        if(
+            command.includes("ma'am") ||
+            command.includes("madam") ||
+            command.includes("mam")
+        ){
 
             title = "Ma'am";
-            welcomed = true;
+            waitingForTitle = false;
+            waitingForYes = true;
 
-            let reply = "Welcome Ma'am. I am Jarvis, the AI Assistant of the Department of Computer Science with Artificial Intelligence.";
-
-            speak(reply);
-
-            chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
-
-        }
-
-        else{
-
-            let reply = "Welcome. Please tell me, should I address you as Sir or Ma'am?";
-
-            speak(reply);
+            let reply =
+            "Welcome Ma'am. I am Jarvis, the AI Assistant of the Department of Computer Science with Artificial Intelligence. Our department is delighted to invite you to the PROMPT Association Day event. Thank you for your valuable time. I am here to invite your good self to our PROMPT Association Day. May I present the invitation?";
 
             chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
 
+            speak(reply);
+
+            return;
         }
+
+        let reply = "Please say Sir or Ma'am.";
+
+        chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
+
+        speak(reply);
 
         return;
-
     }
 
-    if(command.includes("department")){
+    // STEP 3
+    if(waitingForYes){
 
-        let reply = "Our department conducts innovative Artificial Intelligence events including AI Vision Arena and AI Reel Battle.";
+        if(command.includes("yes")){
 
-        speak(reply);
+            waitingForYes = false;
+
+            let reply = "Certainly " + title + ". Presenting the invitation now.";
+
+            chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
+
+            speak(reply);
+
+            scanner.style.display = "block";
+
+            return;
+        }
+
+        let reply = "Please say Yes if I may present the invitation.";
 
         chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
 
-    }
-
-    else if(command.includes("event")){
-
-        let reply = "Our department is delighted to invite you to the PROMPT Association Day event. Thank you for your valuable time. I am here to invite your good self to our PROMPT Association Day. May I present the invitation?";
-
         speak(reply);
 
-        chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
-
+        return;
     }
-
-    else if(command.includes("yes")){
-
-        let reply = "Certainly " + title + ". Presenting the invitation now.";
-
-        speak(reply);
-
-        chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
-
-        scanner.style.display = "block";
-
-    }
-
-    else{
-
-        let reply = "Sorry " + title + ". Please ask about the department or the event.";
-
-        speak(reply);
-
-        chat.innerHTML += "<br><br><b>Jarvis:</b> " + reply;
-
-    }
-
-    status.innerHTML = "Click the microphone and start speaking...";
 
 }
 
@@ -130,3 +144,4 @@ recognition.onerror = function(){
     status.innerHTML = "Please allow microphone permission.";
 
 }
+        
